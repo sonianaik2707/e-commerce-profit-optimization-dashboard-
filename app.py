@@ -18,7 +18,9 @@ def load_data():
             return pd.read_csv("superstore.csv", encoding="latin1")
 
 df = load_data()
+df["Order Date"] = pd.to_datetime(df["Order Date"])
 
+# ------------------ SIDEBAR FILTERS ------------------
 # ------------------ SIDEBAR FILTERS ------------------
 st.sidebar.header("Filters")
 
@@ -39,6 +41,14 @@ df = df[
     (df["Category"].isin(category))
 ]
 
+# Monthly data for time series analysis
+df["Month_Year"] = df["Order Date"].dt.to_period("M").astype(str)
+
+monthly_data = (
+    df.groupby("Month_Year")[["Sales", "Profit"]]
+      .sum()
+      .reset_index()
+)
 # ------------------ KPIs ------------------
 col1, col2, col3 = st.columns(3)
 
@@ -53,8 +63,7 @@ col3.metric("Profit Margin", f"{profit_margin:.1f}%")
 st.divider()
 
 # ------------------ TABS ------------------
-tab1, tab2, tab3 = st.tabs(["📦 Products", "👥 Customers", "🌍 Geography"])
-
+tab1, tab2, tab3, tab4 = st.tabs(["📦 Products", "👥 Customers", "🌍 Geography", "📈 Time Series"])
 # -------- TAB 1 --------
 with tab1:
     cat_data = df.groupby("Category")[["Sales", "Profit"]].sum().reset_index()
@@ -68,13 +77,6 @@ with tab1:
     )
 
     st.plotly_chart(fig1, use_container_width=True)
-
-    st.subheader("📌 Insight")
-    st.write("""
-    - Technology often gives higher profit margins  
-    - Furniture may have high sales but lower profit  
-    - Discounts can impact profitability strongly  
-    """)
 
 # -------- TAB 2 --------
 with tab2:
@@ -90,12 +92,6 @@ with tab2:
 
     st.plotly_chart(fig2, use_container_width=True)
 
-    st.subheader("📌 Insight")
-    st.write("""
-    - Corporate customers usually bring higher profit stability  
-    - Consumer segment drives volume but not always profit  
-    """)
-
 # -------- TAB 3 --------
 with tab3:
     state_data = df.groupby("State")["Profit"].sum().reset_index()
@@ -110,8 +106,29 @@ with tab3:
 
     st.plotly_chart(fig3, use_container_width=True)
 
-    st.subheader("📌 Insight")
-    st.write("""
-    - Some states generate losses despite high sales  
-    - Profit is highly region-dependent  
-    """)
+# -------- TAB 4 --------
+with tab4:
+
+    st.subheader("Monthly Sales Trend")
+
+    fig4 = px.line(
+        monthly_data,
+        x="Month_Year",
+        y="Sales",
+        markers=True,
+        title="Monthly Sales Trend"
+    )
+
+    st.plotly_chart(fig4, use_container_width=True)
+
+    st.subheader("Monthly Profit Trend")
+
+    fig5 = px.line(
+        monthly_data,
+        x="Month_Year",
+        y="Profit",
+        markers=True,
+        title="Monthly Profit Trend"
+    )
+
+    st.plotly_chart(fig5, use_container_width=True)
