@@ -11,8 +11,8 @@ An interactive dashboard built using Streamlit to analyze e-commerce sales and p
 * Category-wise performance tracking
 * Regional profitability comparison
 * Top and bottom performing products
-* Business-focused insights and visualizations
 
+  
 ## Tech Stack
 
 * Python
